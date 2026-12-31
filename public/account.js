@@ -29,6 +29,21 @@ const Account=(()=>{
     }catch{failed=true}
   }
   const ready=boot().finally(()=>{loading=false})
+  // AI summaries are a private beta. The server decides who has access.
+  let beta=false
+  async function summarize(topics,signal){
+    const {data}=await db.auth.getSession()
+    const token=data.session?.access_token
+    if(!token)throw Error()
+    const r=await fetch('/api/summarize',{method:topics?'POST':'GET',signal,cache:'no-store',
+      headers:{Authorization:'Bearer '+token,...(topics?{'Content-Type':'application/json'}:{})},
+      ...(topics?{body:JSON.stringify({topics})}:{})})
+    if(!r.ok)throw Error()
+    return r.json()
+  }
+  ready.then(async()=>{
+    if(user&&!failed)beta=(await summarize()).beta===true
+  }).catch(()=>{})
   window.addEventListener('pagehide',()=>{temporary.clear();temporaryProfile=null})
   window.addEventListener('pageshow',e=>{if(e.persisted&&db)location.reload()})
   function local(action,p){
@@ -104,6 +119,7 @@ const Account=(()=>{
   function privacy(){
     screen('Your conversation',`<p><b>Guest mode</b><br>Names and check-ins stay in page memory until you leave or reload. Your browser may remember display preferences.</p>
     <p><b>Voice notes</b><br>Both partners must agree. In browsers with on-device speech, such as desktop Chrome, your speech is processed locally. In Safari, audio may be sent to Apple to turn it into text. Optional summaries are always made on your device. We keep no audio file. Pause before discussing anything you want left out.</p>
+    ${beta?'<p><b>AI summaries (beta)</b><br>Only if you both choose it at the end, the text of what Tandem heard is sent through our server to Anthropic, which makes the Claude AI. Tandem doesn’t store it. Anthropic normally deletes it within 30 days, with exceptions for policy or legal reasons, and doesn’t train on it by default.</p>':''}
     <p><b>Saving</b><br>Account details, invitations, saved names and approved entries use Supabase. Personal history is limited to your account in the app. Shared history is visible and editable by both partners. Database administrators can access stored text. It is not end-to-end encrypted.</p>
     <p><b>Your controls</b><br>Clear individual notes in History. Use Account to export or erase the active history. Ending sharing deletes shared entries for both people. Downloaded copies remain with whoever saved them. Erasing a history does not remove the sign-in account.</p>
     <button class="wide primary" onclick="modal.close()">Done</button>`)
@@ -257,5 +273,5 @@ const Account=(()=>{
       if(!hasNames&&!modal.open)Couple.open()
     }
   }
-  return {privacy,ready,guest,shared,label,destination,request,paint,open,welcome,join,invite,configured:!!db}
+  return {beta:()=>beta,summarize,privacy,ready,guest,shared,label,destination,request,paint,open,welcome,join,invite,configured:!!db}
 })()

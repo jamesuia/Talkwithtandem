@@ -131,3 +131,10 @@ dialog.noteEditor{width:min(94%,640px);max-height:89dvh;scroll-padding-top:85px;
   .noting main:not(.guided) .end{padding-bottom:calc(clamp(150px,27svh,230px) + 110px)}
 }
 @media(max-height:560px){#noteDock{left:auto;right:3%;width:min(46%,420px);bottom:max(84px,calc(var(--keyboard,0px) + 6px))}}
+
+/* AI summary, beta accounts only */
+#aiSummary:not(:empty){border:1px solid var(--rule);border-radius:18px;padding:15px 18px 17px;margin:4px 0 20px}
+#aiSummary h3{font-size:1.15rem;margin-bottom:6px}
+#aiSummary h3 span{font-size:.76rem;letter-spacing:.02em;color:var(--accent);border:1px solid var(--line);border-radius:20px;padding:2px 9px;margin-left:6px;vertical-align:.12em}
+#aiSummary p{margin-bottom:6px}
+#aiStatus{color:var(--accent)!important;margin:12px 0 0!important}

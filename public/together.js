@@ -75,7 +75,7 @@ function planIdeas(notes){
 function monthPlan(){
   let values=['','',''], names=null
   const text=()=>values.map((v,i)=>v.trim()?(i?names[i-1]:'Together')+' — '+v.trim():'').filter(Boolean).join('\n')
-  function mount(notes){
+  function mount(notes,agreed=()=>[]){
     const host=el('monthPlan')
     if(!host)return
     if(!names||!values.some(v=>v.trim()))names=Couple.names()
@@ -102,7 +102,7 @@ function monthPlan(){
       const list=el('suggestedSteps')
       if(!list||!host.isConnected)return
       list.replaceChildren()
-      const ideas=planIdeas(notes())
+      const ideas=[...new Set([...agreed(),...planIdeas(notes())])].slice(0,4)
       if(!ideas.length)return
       const title=document.createElement('p')
       title.textContent='Ideas from your notes · Tap a name to add'

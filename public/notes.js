@@ -7,10 +7,10 @@ const Notes=(()=>{
   const plan=monthPlan()
   let refreshIdeas
   let enabled=false, agreed=false, state='paused', problem='', generation=0
-  let summaryJob, heardTimeout
+  let summaryJob, heardTimeout, agreedSteps=[]
   let docked=false, small=false, typedAt=0
   function entry(id){
-    if(!fields.has(id))fields.set(id,{text:'',lines:[],source:''})
+    if(!fields.has(id))fields.set(id,{text:'',lines:[],source:'',heard:[],base:''})
     return fields.get(id)
   }
   const live=()=>state!=='paused'
@@ -48,6 +48,7 @@ const Notes=(()=>{
   const listener=VoiceEngine.session((id,line)=>{
     const f=entry(id)
     f.lines.push(line)
+    f.heard.push(line)
     paint()
     if(id===current&&live()){
       const bar=el('noteBar')
@@ -76,6 +77,7 @@ const Notes=(()=>{
     stopSummaries()
     listener.pause(false)
     fields.clear()
+    agreedSteps=[]
     plan.reset()
     refreshIdeas=null
     paint()
@@ -237,6 +239,7 @@ const Notes=(()=>{
       if(!f.lines.length)continue
       const selected=VoiceEngine.highlights(f.lines)
       if(selected){
+        if(!f.source)f.base=f.text.trim()
         f.prefix=f.text.trim()
         f.pending=f.lines.join(' ').slice(-11500)
         f.text=[f.prefix,selected].filter(Boolean).join('\n')
@@ -332,6 +335,7 @@ const Notes=(()=>{
     dialog(finishing?'Review your notes':'Our drafts',`<p>${info}</p>
       ${!finishing?'<button class="secondary wide" id="enableVoice"></button>':''}
       ${existing&&finishing?'<p class="finePrint">This month already has notes. New notes will be added below the earlier ones.</p>':''}
+      ${finishing?'<div id="aiSummary"></div>':''}
       <div id="summaryStatus" class="finePrint" role="status"></div>
       <div class="noteRows">${shown.map(id=>row(id,key)).join('')}</div>
       ${blank.length?`<details class="moreNotes"><summary>Add notes for ${blank.length} more ${blank.length===1?'question':'questions'}</summary>${blank.map(id=>row(id,key)).join('')}</details>`:''}
@@ -344,7 +348,7 @@ const Notes=(()=>{
       </div>`)
     modal.className='noteEditor'
     for(const id of ids)fill(id,entry(id))
-    refreshIdeas=finishing?plan.mount(()=>clean(ids,fields)):null
+    refreshIdeas=finishing?plan.mount(()=>clean(ids,fields),()=>agreedSteps):null
     if(finishing&&!compact&&agreed){
       const warning=document.createElement('p')
       warning.className='finePrint'
@@ -392,7 +396,8 @@ const Notes=(()=>{
       }
     }
     el('discardDraft').onclick=()=>askDiscard(finishing)
-    offerSummaries(ids)
+    if(finishing&&Account.beta?.()&&ids.some(id=>entry(id).heard.length))offerAI(ids)
+    else offerSummaries(ids)
   }
 
   // Summaries require a separate action. Keep the excerpts when the model is
@@ -402,6 +407,55 @@ const Notes=(()=>{
     summaryJob?.abort()
     summaryJob=null
   }
+  // Beta. Sends recognised text, never audio or typed notes, after both agree.
+  function offerAI(ids){
+    stopSummaries()
+    const ticket=generation, host=el('aiSummary')
+    const active=()=>generation===ticket&&modal.open&&host.isConnected
+    host.innerHTML=`<h3>Summarize with AI <span>Beta</span></h3>
+      <p class="finePrint">Get a short draft for each question instead of excerpts. This sends the text of what Tandem heard to Anthropic, which makes the Claude AI. Your audio and typed notes aren’t sent. Anthropic normally deletes the text within 30 days, with exceptions for policy or legal reasons, and doesn’t train on it by default.</p>
+      <button class="secondary wide" id="aiButton">We both agree · Summarize</button>
+      <p id="aiStatus" class="finePrint" role="status" hidden></p>`
+    const button=el('aiButton'), status=el('aiStatus')
+    const say=text=>{status.hidden=false;status.textContent=text}
+    button.onclick=async()=>{
+      if(!active()||savingMonth)return
+      const topicsHeard=Object.fromEntries(ids.filter(id=>entry(id).heard.length).map(id=>[id,entry(id).heard.join(' ')]))
+      const controller=summaryJob=new AbortController()
+      const timer=setTimeout(()=>controller.abort(),95000)
+      button.disabled=true
+      say('Writing your summary. This can take up to a minute.')
+      try{
+        const result=await Account.summarize(topicsHeard,controller.signal)
+        if(!active())return
+        for(const id of ids){
+          const summary=result.notes[id]
+          if(!summary)continue
+          const f=entry(id)
+          // Replace untouched drafts. Anything typed or edited stays, with the summary below it.
+          const kept=f.source?f.base:f.text.trim()
+          f.text=[kept,summary].filter(Boolean).join('\n').slice(0,4000)
+          f.base=kept
+          f.prefix=f.pending=''
+          f.source='AI draft'
+          fill(id,f)
+          const more=el('draft-'+id).closest('details')
+          if(more)more.open=true
+        }
+        agreedSteps=result.plan||[]
+        refreshIdeas?.()
+        paint()
+        button.hidden=true
+        say(Object.keys(result.notes).length?'Your drafts are below. Check them together. AI can miss things or get them wrong, and it doesn’t know who said what.':'There wasn’t enough to summarize. Your notes are unchanged.')
+      }catch{
+        if(active()){
+          button.disabled=false
+          say('The summary didn’t work. Your notes are unchanged. You can try again or save them as they are.')
+        }
+      }finally{clearTimeout(timer)}
+    }
+  }
+
   async function offerSummaries(ids){
     stopSummaries()
     const ticket=generation, status=el('summaryStatus')
