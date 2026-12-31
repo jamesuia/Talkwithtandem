@@ -23,3 +23,8 @@
   .guided .intro .wrap .modes{margin-top:4px}
   #accountButton{margin-top:0;font-size:.9rem}
 }
+
+.mustAnswer .close{display:none}
+.accountDialog .agree{display:flex;gap:12px;align-items:flex-start;color:var(--text);font-size:1rem;margin:4px 0 14px}
+.accountDialog .agree input{width:20px;height:20px;margin:2px 0 0;padding:0;flex-shrink:0}
+.accountDialog form{margin-top:12px}

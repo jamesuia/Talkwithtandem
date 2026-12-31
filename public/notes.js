@@ -557,13 +557,14 @@ const Notes=(()=>{
     const saved=new Map(ids.map(id=>[id,{text:data.notes[id]}]))
     const back=()=>showYear(+key.slice(0,4),key)
     function render(){
-      dialog(labelFor(key),`<p>${Account.label()} notes · Edit any entry or clear it to remove it. To undo the check-in, delete its notes first.</p>
+      dialog(labelFor(key),`${Keepsake.button(key)}<p>${Account.label()} notes · Edit any entry or clear it to remove it. To undo the check-in, delete its notes first.</p>
         <div class="noteRows">${ids.map(id=>row(id,key)).join('')}</div>
         ${promptError}
         <div class="noteActions"><button class="primary wide" id="saveBtn">Save changes</button>
         <button class="wide" id="backHistory">Back to history</button>
         <button class="wide danger" id="deleteNotes">Delete notes</button></div>`)
       modal.className='noteEditor'
+      Keepsake.paint(modal)
       ids.forEach(id=>fill(id,saved.get(id)))
       el('backHistory').onclick=back
       el('deleteNotes').onclick=confirmDelete

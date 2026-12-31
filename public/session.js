@@ -265,8 +265,10 @@ function closingScreen(finished,recorded){
       ${historyReady?yearLights(now.getFullYear()):''}
       <div class="endActions">
         <button class="secondary" aria-expanded="false" aria-controls="closingDate" onclick="closingDate(this)">${star} Pick a date idea</button>
+        <button class="secondary" aria-expanded="false" aria-controls="nextCheckIn" onclick="planner(this)">${calendarIcon} Add next check-in to calendar</button>
         <button class="primary" onclick="modal.close()">Done</button>
       </div>
+      <div id="nextCheckIn" hidden></div>
       <div id="closingDate" hidden>${dateBox()}</div>`:
     `<p class="closingLine">${helper}</p>
       <button class="viewRecap" onclick="Notes.edit(true,true)">Make a plan for next month</button>
@@ -279,9 +281,10 @@ function closingScreen(finished,recorded){
       ${done?'':'<button class="leave" onclick="clearSession(false,false)">Finish without recording</button>'}`
   modal.className='sunrise'+(finished?' finished':'')
   modal.innerHTML=`<div class="dawn" aria-hidden="true"><i></i></div>
-    <div class="closingInner">${art}<h2 id="title" tabindex="-1">${title}</h2>${body}</div>`
-  addClosingArt()
+    <div class="closingInner">${finished&&recorded?Keepsake.button(currentMonth,true):art}<h2 id="title" tabindex="-1">${title}</h2>${body}</div>`
+  if(modal.querySelector('.pair'))addClosingArt()
   if(!modal.open)modal.showModal()
+  Keepsake.paint(modal)
   modal.scrollTop=0
   el('title').focus({preventScroll:true})
 }

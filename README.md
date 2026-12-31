@@ -79,6 +79,12 @@ The microphone and AI summaries are for approved accounts. Everyone else can req
 
 `api/summarize.mjs` checks access on the server for every summary. There is no per-account usage limit. Add one before opening this to everyone.
 
+## Privacy policy, consent and account deletion
+
+1. In Supabase **SQL Editor**, run [supabase/privacy.sql](supabase/privacy.sql) once, after `setup.sql`. It adds the one-time consent step and **Delete my account**.
+2. In Vercel **Environment Variables**, add `CONTACT_EMAIL`, the address people can write to about their information. Optionally add `OPERATOR_NAME`. Both appear publicly on the privacy page. Redeploy after changing them.
+3. The policy is `public/privacy.html`. Update it whenever the app stores something new or adds a service. After an important change, raise `current_version` in the `tandem_consent` function to ask everyone again.
+
 ## How check-ins work
 
 - Choose Quick, Monthly or Deep. Guided uses one question at a time. List shows all questions. The optional timer starts only with play. Keyboard shortcuts include left and right arrows, F for focus and B for a break.
@@ -106,6 +112,7 @@ Open [localhost on port 4173](http://127.0.0.1:4173). Restart the command after 
 | `public/app.js`, `public/session.js` | Navigation, focus, timer and closing screen |
 | `public/listening.js`, `public/notes.js` | On-device recognition, excerpts, review and edits |
 | `public/account.js`, `public/together.js` | Sign-in, pairing, names and month-ahead plans |
+| `public/keepsake.js` | Monthly keepsake art and the picture of the year. Drawn from the month and history ID, with nothing extra stored |
 | `public/calendar.js` | Completion calendar and history |
 | `supabase/setup.sql` | Database schema, grants and access checks |
 | `tests/` | Local tests with a PostgreSQL-compatible PGlite database, simulated identities and synthetic speech events |
@@ -115,7 +122,7 @@ Open [localhost on port 4173](http://127.0.0.1:4173). Restart the command after 
 This is a working implementation for a private beta. Review the access rules with real test accounts, configure signup abuse protections, set retention and deletion procedures, and add your operator contact and privacy information. Check the name and branding before commercial launch. Treat exported JSON as sensitive.
 
 - Supabase stores readable text. Database operators can access it. This is not end-to-end encryption. Hosting and email providers may maintain operational logs or backups. The app includes no advertising or third-party analytics.
-- The app can clear personal data and delete a shared history. Deleting a Supabase Auth identity is a separate administrator operation. End sharing or resolve shared data retention with the couple before deleting an identity. Shared-space membership is limited to one partner per account. Removing a user directly in the database bypasses the normal separation flow.
+- The app can clear personal data and delete a shared history. People can delete their own account, which also deletes any shared history for both partners. End sharing or resolve shared data retention with the couple before deleting an identity. Shared-space membership is limited to one partner per account. Removing a user directly in the database bypasses the normal separation flow.
 - Keep a private development project for changes to the schema. Do not rerun the initial SQL on a live database. Use a versioned migration for subsequent changes. No ChatGPT Site database or private user data is included.
 
 ### Troubleshooting

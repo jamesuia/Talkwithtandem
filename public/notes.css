@@ -138,3 +138,34 @@ dialog.noteEditor{width:min(94%,640px);max-height:89dvh;scroll-padding-top:85px;
 #aiSummary h3 span{font-size:.76rem;letter-spacing:.02em;color:var(--accent);border:1px solid var(--line);border-radius:20px;padding:2px 9px;margin-left:6px;vertical-align:.12em}
 #aiSummary p{margin-bottom:6px}
 #aiStatus{color:var(--accent)!important;margin:12px 0 0!important}
+
+/* Next check-in reminder on the closing screen */
+#nextCheckIn{width:min(100%,460px);margin:24px auto 0;padding:20px 22px 14px;border-top:1px solid #ffdfd370;border-radius:14px;background:#20152991;text-align:left}
+#nextCheckIn .when{display:grid;grid-template-columns:3fr 2fr;gap:12px;margin-bottom:8px}
+#nextCheckIn .when label{color:#ffdcbb;font-size:.95rem;min-width:0}
+#nextCheckIn .when input{display:block;width:100%;min-width:0;min-height:46px;margin-top:6px;padding:9px 13px;border:1px solid var(--line);border-radius:14px;background:#08071752;color:var(--text);font:inherit}
+#nextCheckIn .agree input{accent-color:#ffdcbb}
+.calendarLinks{display:flex;gap:10px;flex-wrap:wrap}
+.calendarLinks>*{flex:1 1 170px;display:flex;align-items:center;justify-content:center;font-size:1rem;color:#fff;text-decoration:none}
+.calendarLinks>:is(:disabled,:not([href]):not(button)){opacity:.45;pointer-events:none}
+#nextCheckIn .finePrint{margin:12px 0 4px}
+@media(max-width:480px){
+  #nextCheckIn{padding-inline:16px}
+  #nextCheckIn .when{grid-template-columns:1fr 1fr;gap:8px}
+  #nextCheckIn .when input{padding-inline:10px;font-size:1rem}
+}
+
+/* Monthly keepsakes */
+.calendarGrid button span{width:58px;height:58px}
+.calendarGrid .completed span{background:#0c0b19;box-shadow:inset 0 0 0 1px #cbb7e738,0 0 20px #ceafff1c}
+.calendarGrid canvas{width:58px;height:58px;border-radius:50%}
+.calendarGrid .hasNotes span:after{right:2px;top:2px}
+.keepsakeButton{display:block;margin:0 auto 14px;border-radius:50%}
+.keepsakeButton canvas{display:block;width:132px;height:132px}
+.keepsakeButton:hover canvas{filter:brightness(1.16)}
+.keepsakeButton.reveal{margin:0 auto clamp(10px,2.6svh,26px);border-radius:30px}
+.keepsakeButton.reveal canvas{width:clamp(170px,31svh,310px);height:clamp(170px,31svh,310px);margin:auto}
+.keepsakeButton.reveal span{display:block;color:#ffdcbb;font-size:1rem}
+.keepsakeLarge{display:block;width:min(100%,46svh);aspect-ratio:1;margin:0 auto 12px}
+.keepsakeDialog p{text-align:center;text-wrap:balance}
+@media(max-width:400px){.calendarGrid button span,.calendarGrid canvas{width:50px;height:50px}}

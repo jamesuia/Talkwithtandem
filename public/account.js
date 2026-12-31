@@ -47,6 +47,37 @@ const Account=(()=>{
     beta=access.beta===true
     summaries=access.summaries===true
   }).catch(()=>{})
+  // Saved notes can be very personal, so ask once for clear agreement before storing any.
+  let consent=true, waiting
+  const consentChecked=ready.then(async()=>{
+    if(!user||failed)return
+    const {data,error}=await db.rpc('tandem_consent',{agree:false}).abortSignal(AbortSignal.timeout(15000))
+    if(!error&&data===false){
+      consent=false
+      askConsent()
+      el('modal').addEventListener('close',()=>{if(!consent&&!modal.open)askConsent()})
+    }
+  }).catch(()=>{})
+  function askConsent(){
+    screen('Before you begin',`<p>Tandem keeps the notes you choose to save, so you can look back on them. They can be very personal, so we ask first.</p>
+      <p>You can download your notes or delete everything at any time. Read the <a href="privacy.html" target="_blank" rel="noreferrer">privacy policy</a>.</p>
+      <form id="consentForm"><label class="agree"><input type="checkbox" required id="consentBox"><span>I’m 18 or over, and I agree to Tandem storing what I save, including anything about our sex life or health.</span></label>
+      <button class="wide primary">Agree &amp; continue</button></form>
+      <button class="wide" id="declineConsent">No thanks, sign me out</button>`)
+    modal.classList.add('mustAnswer')
+    el('consentForm').onsubmit=run(async()=>{
+      const {data,error}=await db.rpc('tandem_consent',{agree:true}).abortSignal(AbortSignal.timeout(15000))
+      if(error||data!==true)throw Error()
+      consent=true
+      modal.close()
+      if(waiting)waiting()
+    },'We couldn’t save your answer. Check your connection and try again.')
+    el('declineConsent').onclick=run(async()=>{
+      await db.auth.signOut({scope:'local'})
+      consent=true
+      resetPage(null)
+    })
+  }
   async function requestBeta(email){
     if(!db)throw Error()
     const {error}=await db.rpc('tandem_request_beta',{address:email}).abortSignal(AbortSignal.timeout(15000))
@@ -129,7 +160,8 @@ const Account=(()=>{
     <p><b>Voice notes (private beta)</b><br>Available to approved accounts. If you ask to join, we keep your email to manage access. Both partners must agree before listening starts. In browsers with on-device speech, such as desktop Chrome, your speech is processed locally. In Safari, audio may be sent to Apple to turn it into text. Optional summaries are always made on your device. We keep no audio file. Pause before discussing anything you want left out.</p>
     ${summaries?'<p><b>AI summaries (beta)</b><br>Only if you both choose it at the end, the text of what Tandem heard is sent through our server to Anthropic, which makes the Claude AI. Tandem doesn’t store it. Anthropic normally deletes it within 30 days, with exceptions for policy or legal reasons, and doesn’t train on it by default.</p>':''}
     <p><b>Saving</b><br>Account details, invitations, saved names and approved entries use Supabase. Personal history is limited to your account in the app. Shared history is visible and editable by both partners. Database administrators can access stored text. It is not end-to-end encrypted.</p>
-    <p><b>Your controls</b><br>Clear individual notes in History. Use Account to export or erase the active history. Ending sharing deletes shared entries for both people. Downloaded copies remain with whoever saved them. Erasing a history does not remove the sign-in account.</p>
+    <p><b>Your controls</b><br>Clear individual notes in History. Use Account to export or erase the active history. Ending sharing deletes shared entries for both people. Downloaded copies remain with whoever saved them. Delete account removes everything, including your sign-in.</p>
+    <p><a href="privacy.html" target="_blank" rel="noreferrer">Read the full privacy policy</a></p>
     <button class="wide primary" onclick="modal.close()">Done</button>`)
   }
   function signIn(){
@@ -142,6 +174,7 @@ const Account=(()=>{
     screen('Welcome to Tandem',`<p>Enter your email to sign in or create an account. You’ll receive a one-time code.</p>
       <form id="sendCode"><label>Your email<input type="email" autocomplete="email" required maxlength="254" id="email" placeholder="you@example.com"></label>
       <button class="wide primary">Send me a code</button></form>
+      <p class="finePrint">Tandem is for adults. See how we look after your information in the <a href="privacy.html" target="_blank" rel="noreferrer">privacy policy</a>.</p>
       <p class="finePrint">Sign-in lasts in this tab. Signing in starts a fresh session. Guest history stays separate and clears when you sign in or leave.</p>
       ${temporary.size?'<button class="wide" id="getExport">Download guest history first</button>':''}
       <button class="wide" onclick="modal.close()">Continue as guest</button>`)
@@ -224,6 +257,24 @@ const Account=(()=>{
       resetPage(null)
     })
   }
+  function deleteAccount(){
+    if(!unused())return
+    screen('Delete your account?',`<p>This permanently deletes your sign-in, names, personal history and any beta request.</p>
+      ${spaces.shared?'<p>It also deletes the shared history for both of you. Your partner keeps their own account and personal history. You may want to tell them first.</p>':''}
+      <button class="wide secondary" id="getExport">Download ${label().toLowerCase()} history first</button>
+      <form id="deleteForm"><label>Type DELETE ACCOUNT to confirm<input required pattern="DELETE ACCOUNT" id="deleteConfirm" autocomplete="off"></label>
+      <button class="wide danger">Permanently delete my account</button></form>
+      <button class="wide" onclick="Account.open()">Cancel</button>`)
+    bindExport()
+    el('deleteForm').onsubmit=run(async()=>{
+      const {error}=await db.rpc('tandem_delete_account',{confirm:el('deleteConfirm').value}).abortSignal(AbortSignal.timeout(15000))
+      if(error)throw Error()
+      // The account is gone, so clear this tab even if signing out reports an error.
+      try{await db.auth.signOut({scope:'local'})}catch{}
+      sessionStorage.clear()
+      resetPage(null)
+    },'Your account could not be deleted. Check your connection and try again.')
+  }
   async function logout(){
     if(!unused())return
     const {error}=await db.auth.signOut({scope:'local'})
@@ -258,7 +309,8 @@ const Account=(()=>{
       </section>
       <details><summary>Manage data</summary><p class="finePrint">Your download contains readable names and notes. Keep it somewhere private.</p>
         <button class="wide" id="getExport">Download ${label().toLowerCase()} history</button>
-        <button class="wide danger" id="eraseData">${shared()?'End sharing & delete shared history':'Clear personal data'}</button></details>
+        <button class="wide danger" id="eraseData">${shared()?'End sharing & delete shared history':'Clear personal data'}</button>
+        <button class="wide danger" id="deleteAccount">Delete my account</button></details>
       <button class="wide" id="logout">Sign out of this tab</button>`)
     el('signedEmail').textContent=user.email
     if(spaces.shared)el('switchSpace').onclick=()=>{if(unused())resetPage(shared()?spaces.personal:spaces.shared)}
@@ -272,14 +324,17 @@ const Account=(()=>{
     }
     el('logout').onclick=run(logout)
     el('eraseData').onclick=erase
+    el('deleteAccount').onclick=deleteAccount
     bindExport()
   }
-  function welcome(hasNames){
+  async function welcome(hasNames){
     paint()
+    await consentChecked
+    if(!consent){waiting=()=>welcome(hasNames);return}
     if(user&&!failed&&sessionStorage.getItem('tandem.welcome')){
       sessionStorage.removeItem('tandem.welcome')
       if(!hasNames&&!modal.open)Couple.open()
     }
   }
-  return {beta:()=>beta,summaries:()=>summaries,betaChecked,requestBeta,email:()=>user?.email||'',summarize,privacy,ready,guest,shared,label,destination,request,paint,open,welcome,join,invite,configured:!!db}
+  return {space:()=>selected,beta:()=>beta,summaries:()=>summaries,betaChecked,requestBeta,email:()=>user?.email||'',summarize,privacy,ready,guest,shared,label,destination,request,paint,open,welcome,join,invite,configured:!!db}
 })()
