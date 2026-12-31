@@ -67,10 +67,10 @@ After the checks above, go to the Vercel project’s **Settings → Domains → 
 ## How check-ins work
 
 - Choose Quick, Monthly or Deep. Guided uses one question at a time. List shows all questions. The optional timer starts only with play. Keyboard shortcuts include left and right arrows, F for focus and B for a break.
-- With both partners’ consent, the microphone uses on-device English speech recognition where supported. It may require an English language pack. Typed notes work without a microphone. Short excerpts are selected locally. Optional browser AI can summarize longer passages when supported. No external AI credentials are needed.
+- With both partners’ consent, the microphone uses on-device English speech recognition where supported. Safari has no on-device guarantee, so it uses Apple’s speech recognition after both partners accept that audio may be sent to Apple. It may require an English language pack. Typed notes work without a microphone. Short excerpts are selected locally. Optional browser AI can summarize longer passages when supported. No external AI credentials are needed.
 - The month-ahead section extracts possible actions from draft wording. Assign a suggestion to Together or a partner and edit it. Tandem never identifies a speaker from their voice. At the next monthly check-in, the previous month’s plan can be opened under Needs & support if you saved a check-in last month.
 - Only approved text, completion markers, names and the account and sharing information needed for these features are retained in the database. You can record a month without notes. Timers and temporary speech results are not saved. Each history has one entry per calendar month. Additional notes for the same month append to the existing entry.
-- Voice support depends on browser, device, language pack and microphone permission. Use a current desktop browser with on-device Web Speech support over HTTPS or localhost. If the browser cannot process speech locally, the app offers typing. The app has no cloud transcription fallback.
+- Voice support depends on browser, device, language pack and microphone permission. Use a current desktop browser with on-device Web Speech support over HTTPS or localhost. If the browser cannot process speech locally, the app offers typing. Safari is the only exception to on-device processing. No other browser falls back to cloud transcription.
 
 ## Local development
 
@@ -105,13 +105,14 @@ This is a working implementation for a private beta. Review the access rules wit
 
 ### Troubleshooting
 
-| Symptom | Check |
-| --- | --- |
-| Guest only | Set both Vercel variables for the correct environment and redeploy. |
+| Symptom                | Check                                                                                                                                |
+| ---------------------- | ------------------------------------------------------------------------------------------------------------------------------------ |
+| Guest only             | Set both Vercel variables for the correct environment and redeploy.                                                                  |
 | Link instead of a code | Set `{{ .Token }}` in both email templates. See [Supabase email OTP](https://supabase.com/docs/guides/auth/auth-email-passwordless). |
-| No email | Verify custom SMTP, recipient eligibility, spam folder and Auth rate limits. |
-| Account help | Confirm the SQL completed, email is verified, public RPC is available and both variables refer to the same Supabase project. |
-| No shared history | Both partners must switch to the same shared history. Personal entries stay separate. |
-| No microphone | Check site and OS permissions, local speech support and English pack installation. Use typing if needed. |
+| No email               | Verify custom SMTP, recipient eligibility, spam folder and Auth rate limits.                                                         |
+| Account help           | Confirm the SQL completed, email is verified, public RPC is available and both variables refer to the same Supabase project.         |
+| No shared history      | Both partners must switch to the same shared history. Personal entries stay separate.                                                |
+| Safari can’t listen | Turn on Siri or Dictation in device settings and allow the microphone and speech recognition for the site. |
+| No microphone          | Check site and OS permissions, local speech support and English pack installation. Use typing if needed.                             |
 
 DM Sans is bundled with its [SIL Open Font License](public/fonts/OFL.txt).

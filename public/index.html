@@ -31,11 +31,11 @@
     <nav aria-label="Check-in controls">
       <div id="noteBar">
         <button id="voiceControl" onclick="Notes.toggle()" aria-label="Voice notes" title="Voice notes"></button>
-        <button id="noteControl" onclick="Notes.edit()" aria-haspopup="dialog" hidden></button>
+        <button id="noteControl" onclick="Notes.toggleDock()" aria-controls="noteDock" aria-expanded="false"></button>
       </div>
       <button id="historyBtn" aria-haspopup="dialog" onclick="openHistory()" aria-label="Check-in history" title="Check-in history">
-        <span id="calIcon"></span><span class="historyText">History</span></button>
-      <button id="revisit" aria-haspopup="dialog" onclick="reviewMarks()" title="Revisit topics"><span id="book"></span><span class="revisitText">Revisit</span><span class="count" hidden>0</span></button>
+        <span id="calIcon"></span></button>
+      <button id="revisit" aria-haspopup="dialog" onclick="reviewMarks()" title="Revisit topics"><span id="book"></span><span class="count" hidden>0</span></button>
       <button id="focusMode" aria-pressed="false" aria-keyshortcuts="F" onclick="toggleFocus()"></button>
       <button class="circle" id="full" aria-keyshortcuts="Shift+F" onclick="toggleFull()" hidden></button>
       <button class="circle" id="motion" onclick="switchMotion()"></button>
@@ -46,6 +46,15 @@
   </div>
 </header>
 <main id="app"></main>
+<section id="noteDock" aria-label="Notes" hidden>
+  <div class="dockHead">
+    <label id="dockTopic" for="dockText"></label>
+    <button onclick="Notes.edit()" aria-haspopup="dialog" aria-label="All notes" title="All notes"><svg aria-hidden="true" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.55" stroke-linecap="round"><path d="M8 6h13M8 12h13M8 18h13M3 6h.1M3 12h.1M3 18h.1"/></svg></button>
+    <button id="dockMini" onclick="Notes.minimize()" aria-controls="dockText" aria-expanded="true" aria-label="Minimize notes" title="Minimize notes"><svg aria-hidden="true" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.55" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg></button>
+  </div>
+  <textarea id="dockText" maxlength="4000" spellcheck="false" autocomplete="off" placeholder="Type as you talk…"></textarea>
+  <p>Stays on this page until you choose what to save.</p>
+</section>
 <dialog id="modal" aria-labelledby="title"></dialog>
 <div id="announcer" role="status"></div>
 <script src="client.js"></script>

@@ -113,7 +113,7 @@ function refreshFocus(){
   const btn=el('focusMode')
   btn.hidden=!guided
   btn.setAttribute('aria-pressed',String(focusMode))
-  btn.innerHTML=(focusMode?closeIcon:focusIcon)+'<span>'+(focusMode?'Exit focus':'Focus')+'</span>'
+  btn.innerHTML=focusMode?closeIcon:focusIcon
   btn.title=focusMode?'Exit focus (F)':'Focus mode (F)'
   btn.setAttribute('aria-label',focusMode?'Exit focus':'Focus mode')
 }

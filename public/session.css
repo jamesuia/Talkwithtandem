@@ -16,11 +16,7 @@ body[data-chapter="chapter-3"] main .gold{filter:hue-rotate(15deg) brightness(1.
 #sky:after{content:'';position:absolute;inset:0;background:radial-gradient(ellipse at 80% 120%,var(--aura),transparent 52%);opacity:.11;transition:background-color 2s}
 @property --aura{syntax:'<color>';inherits:true;initial-value:#d88674}
 #sky{--aura:var(--bloom);transition:--aura 2s}
-.top nav{gap:clamp(7px,.8vw,16px)}
 #focusMode,.tools,.timer,.tools button,.keyHints,.keyHints button,#covered,.recapBtn,.undoCovered,.endActions{display:flex;align-items:center;justify-content:center;gap:8px}
-#focusMode{color:#e5deef;padding:0 8px}
-#motion,#full{border:none;width:38px}
-.top nav .circle.menuBtn{width:44px}
 #focusMode:hover,#motion:hover,#full:hover{color:white}
 .top nav,.formats,.tools,.guided .month,.modes,.keyHints,.stepInfo,.guided .mark,.duration{transition:opacity .8s}
 @media(hover:hover){
@@ -105,15 +101,6 @@ kbd{display:inline-grid;place-items:center;min-width:22px;padding:0 5px;height:2
   .guided .reading{padding-bottom:18px}
   .guided .stepHead button{min-height:35px}
 }
-@media(max-width:1460px){
-  #historyBtn .historyText,#revisit .revisitText{display:none}
-  .top nav{gap:6px}
-}
-@media(max-width:1180px){
-  #focusMode span{display:none}
-  #focusMode{width:40px}
-  #historyBtn,#revisit{padding:0 5px}
-}
 @media(max-width:900px),(max-height:560px){
   .guided .stepFoot{position:sticky;bottom:0;padding:15px 0 max(14px,env(safe-area-inset-bottom));z-index:2;margin:12px 0 0;gap:10px}
   .guided .stepFoot:before{content:'';position:absolute;z-index:-1;inset:-12px -6vw -2px;background:linear-gradient(transparent,#0f0d1dee 18%);backdrop-filter:blur(14px);mask-image:linear-gradient(transparent,black 22%)}
@@ -128,17 +115,8 @@ kbd{display:inline-grid;place-items:center;min-width:22px;padding:0 5px;height:2
 }
 @media(max-width:900px){
   #full{display:none}
-  .top nav{gap:4px}
-  #historyBtn,#revisit,#focusMode{width:37px;padding:0}
-  #revisit.active{width:51px}
 }
 @media(max-width:760px){
-  .top nav .menuBtn.circle{width:38px;height:38px}
-  #focusMode{width:34px}
-  #historyBtn{width:34px}
-  #revisit.active{width:28px}
-  #revisit.active #book{display:none}
-  .top nav{gap:1px}
   .listHead span{display:none}
   .listHead{margin-bottom:5px}
   .guided .stepFoot #covered{font-size:.88rem}
@@ -169,9 +147,6 @@ kbd{display:inline-grid;place-items:center;min-width:22px;padding:0 5px;height:2
 /* A centred reading stage with quiet exit and display controls. */
 .focusMode .top{justify-content:flex-end}
 .focusMode .top>:not(nav),.focusMode .top nav>:not(#focusMode,#full,#noteBar),.focusMode .intro .wrap>:not(.art),.focusMode .intro:after,.focusMode .guided :is(.keyHints,.stepHead,.mark,.undoCovered){display:none!important}
-.focusMode #focusMode span{display:inline}
-.focusMode #focusMode{width:auto;padding-inline:12px}
-.focusMode .top nav{gap:14px}
 .focusMode .toolbar:before{display:none}
 .focusMode main.guided{display:grid;grid-template-columns:minmax(0,1fr);grid-template-rows:auto minmax(0,1fr);height:100dvh;max-width:880px;padding:clamp(58px,10.5svh,120px) 0 clamp(23px,6svh,66px)}
 .focusMode .intro{position:relative;padding:0;height:auto}

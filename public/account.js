@@ -103,7 +103,7 @@ const Account=(()=>{
   }
   function privacy(){
     screen('Your conversation',`<p><b>Guest mode</b><br>Names and check-ins stay in page memory until you leave or reload. Your browser may remember display preferences.</p>
-    <p><b>Voice notes</b><br>Both partners must agree. On supported devices, speech and optional summaries are processed locally. We keep no audio file. Pause before discussing anything you want left out.</p>
+    <p><b>Voice notes</b><br>Both partners must agree. In browsers with on-device speech, such as desktop Chrome, your speech is processed locally. In Safari, audio may be sent to Apple to turn it into text. Optional summaries are always made on your device. We keep no audio file. Pause before discussing anything you want left out.</p>
     <p><b>Saving</b><br>Account details, invitations, saved names and approved entries use Supabase. Personal history is limited to your account in the app. Shared history is visible and editable by both partners. Database administrators can access stored text. It is not end-to-end encrypted.</p>
     <p><b>Your controls</b><br>Clear individual notes in History. Use Account to export or erase the active history. Ending sharing deletes shared entries for both people. Downloaded copies remain with whoever saved them. Erasing a history does not remove the sign-in account.</p>
     <button class="wide primary" onclick="modal.close()">Done</button>`)

@@ -1,24 +1,32 @@
 // This module never obtains a media stream, records a file or sends speech to an API.
-// Never use the browser's default (potentially remote) recognition service.
+// On-device recognition is the default. Safari has no on-device guarantee, so its
+// service (which may send audio to Apple) only runs after the couple accepts it.
 const VoiceEngine=(()=>{
   const language={langs:['en-US'],processLocally:true}
   const Speech=()=>[window.SpeechRecognition,window.webkitSpeechRecognition].find(s=>typeof s?.available==='function')
+  let appleAccepted=false
+  const usesApple=()=>!Speech()&&typeof window.webkitSpeechRecognition==='function'&&/Apple/.test(window.navigator?.vendor||'')
+  function configure(engine){
+    engine.lang=language.langs[0]
+    engine.continuous=true
+    engine.interimResults=true
+    return engine
+  }
   function recognizer(){
+    if(appleAccepted&&usesApple()&&window.isSecureContext)return configure(new window.webkitSpeechRecognition())
     const Engine=Speech()
     if(!Engine||!window.isSecureContext)throw Error()
     const engine=new Engine()
     if(!('processLocally' in engine))throw Error()
     engine.processLocally=true
     if(engine.processLocally!==true)throw Error()
-    engine.lang=language.langs[0]
-    engine.continuous=true
-    engine.interimResults=true
-    return engine
+    return configure(engine)
   }
   async function availability(){
     try{
       const policy=document.permissionsPolicy||document.featurePolicy
       if(policy?.allowsFeature && !policy.allowsFeature('microphone'))return 'blocked'
+      if(usesApple())return window.isSecureContext?'apple':'unavailable'
       recognizer()
       const status=await Speech().available(language)
       if(status==='downloadable'&&typeof Speech().install!=='function')return 'unavailable'
@@ -129,5 +137,5 @@ const VoiceEngine=(()=>{
     return ranked.sort((a,b)=>b.score-a.score).slice(0,3).sort((a,b)=>a.i-b.i)
       .map(p=>'• '+p.text.slice(0,400)).join('\n')
   }
-  return {availability,install,session,highlights}
+  return {availability,install,session,highlights,usesApple,acceptApple:on=>{appleAccepted=on}}
 })()

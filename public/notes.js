@@ -8,6 +8,7 @@ const Notes=(()=>{
   let refreshIdeas
   let enabled=false, agreed=false, state='paused', problem='', generation=0
   let summaryJob, heardTimeout
+  let docked=false, small=false, typedAt=0
   function entry(id){
     if(!fields.has(id))fields.set(id,{text:'',lines:[],source:''})
     return fields.get(id)
@@ -20,7 +21,7 @@ const Notes=(()=>{
     const action=recording?'Pause':problem?'Mic help':ready?'Resume':'Voice notes'
     const display=state==='starting'?'Starting':recording?'Listening':ready&&!problem?'Paused':''
     const status=display?display+' · '+action:action
-    const label=status+' '+count()+' '+enabled
+    const label=status+' '+count()+' '+enabled+' '+docked+' '+agreed
     if(bar.dataset.label===label)return
     bar.dataset.label=label
     bar.dataset.state=state
@@ -29,9 +30,9 @@ const Notes=(()=>{
     voice.setAttribute('aria-label',display?display+' · '+voice.title:voice.title)
     voice.innerHTML=recording?sound:mic
     bar.classList.toggle('paused',ready&&!recording)
-    notes.hidden=!enabled
-    notes.title='Review drafts and manage listening'
-    notes.setAttribute('aria-label','Review drafts, '+count()+' questions with notes')
+    notes.title=docked?'Hide notes':agreed?'Review notes':'Notes'
+    notes.setAttribute('aria-label','Notes'+(count()?', '+count()+' questions with notes':''))
+    notes.setAttribute('aria-expanded',String(docked))
     notes.innerHTML=pencil+(count()?'<b>'+count()+'</b>':'')
   }
   const errors={
@@ -41,7 +42,8 @@ const Notes=(()=>{
     'language-not-supported':'English speech recognition isn’t installed. Check your language pack or try a different browser.',
     'interrupted':'Listening stopped. Check your microphone and try again.',
     'blocked':'This window blocks microphone access. Open Tandem directly in a desktop browser.',
-    'unavailable':'This browser can’t use on-device speech here. Try opening Tandem directly in the latest desktop Chrome, or type notes below.'
+    'unavailable':'This browser can’t use on-device speech here. Try opening Tandem directly in the latest desktop Chrome, or type notes instead.',
+    'apple-off':'Safari couldn’t start speech recognition. Turn on Siri or Dictation in your device settings, allow the microphone for this site, then try again.'
   }
   const listener=VoiceEngine.session((id,line)=>{
     const f=entry(id)
@@ -57,7 +59,7 @@ const Notes=(()=>{
     state=next
     if(next==='paused')el('noteBar').classList.remove('heard')
     if(error){
-      problem=errors[error]||errors.interrupted
+      problem=error==='service-not-allowed'&&VoiceEngine.usesApple()?errors['apple-off']:errors[error]||errors.interrupted
       agreed=false
       if(!document.hidden&&!modal.open)setup()
     }
@@ -67,6 +69,8 @@ const Notes=(()=>{
     if(live())listener.pause()
   }
   function reset(){
+    showDock(false)
+    VoiceEngine.acceptApple(false)
     enabled=agreed=false
     problem=''
     stopSummaries()
@@ -81,11 +85,91 @@ const Notes=(()=>{
       if(!guided){pause();notifyUser('Listening paused in List')}
       else listener.follow(current)
     }
+    // Keep typing in place when a question changes from the keyboard or a button.
+    if(docked){
+      const box=el('dockText'), typing=document.activeElement===box||Date.now()-typedAt<600
+      syncDock()
+      if(typing)setTimeout(()=>{if(docked&&!modal.open)box.focus({preventScroll:true})},0)
+    }
     paint()
+  }
+
+  // A small notes window beside the conversation. It edits the same drafts.
+  const dockTopic=()=>guided?current:listPosition()
+  let dockId=''
+  function syncDock(){
+    if(!docked)return
+    dockId=dockTopic()
+    const box=el('dockText'), text=entry(dockId).text
+    el('dockTopic').textContent=topics[dockId].name
+    if(box.value!==text)box.value=text
+  }
+  function shrink(on){
+    small=on
+    const button=el('dockMini')
+    el('noteDock').classList.toggle('mini',on)
+    document.body.classList.toggle('noting',docked&&!on)
+    button.title=on?'Open notes':'Minimize notes'
+    button.setAttribute('aria-label',button.title)
+    button.setAttribute('aria-expanded',String(!on))
+  }
+  function minimize(on=!small){
+    shrink(on)
+    el(on?'dockMini':'dockText').focus({preventScroll:true})
+  }
+  function showDock(show){
+    if(docked===show)return
+    docked=show
+    el('noteDock').hidden=!show
+    shrink(false)
+    if(show){
+      if(!live())materialize()
+      syncDock()
+      if(guided)positionStage()
+      else if(innerWidth<=900)el(dockId).scrollIntoView({block:'start'})
+      el('dockText').focus({preventScroll:true})
+    }
+    paint()
+  }
+  // Typing is the alternative to listening. With voice notes on, the pencil reviews drafts.
+  function toggleDock(){
+    if(docked&&small)return minimize(false)
+    if(agreed&&!docked)return edit()
+    showDock(!docked)
+    if(!docked)el('noteControl').focus({preventScroll:true})
+  }
+  function setupDock(){
+    const box=el('dockText')
+    box.oninput=()=>{
+      const f=entry(dockId)
+      f.text=box.value
+      f.prefix=f.pending=f.source=''
+      if(f.text.trim())enabled=true
+      paint()
+    }
+    box.onblur=()=>{typedAt=Date.now()}
+    el('noteDock').addEventListener('keydown',e=>{
+      if(e.key!=='Escape')return
+      e.stopPropagation()
+      if(!small)minimize(true)
+    })
+    el('noteDock').addEventListener('click',e=>{
+      if(small&&!e.target.closest('button'))minimize(false)
+    })
+    // In List, follow the question being read, but never swap a note mid-sentence.
+    window.addEventListener('scroll',()=>{
+      if(docked&&!guided&&document.activeElement!==box)syncDock()
+    },{passive:true})
+    // Lift the window above an on-screen keyboard.
+    const view=window.visualViewport
+    const lift=()=>el('noteDock').style.setProperty('--keyboard',Math.max(0,innerHeight-view.height-view.offsetTop)+'px')
+    view?.addEventListener('resize',lift)
+    view?.addEventListener('scroll',lift)
   }
   function start(){
     if(document.hidden)return
     if(modal.open)modal.close()
+    showDock(false)
     if(!guided)setFormat(true)
     enabled=agreed=true
     problem=''
@@ -97,22 +181,24 @@ const Notes=(()=>{
     setup()
   }
   function setup(){
+    const apple=VoiceEngine.usesApple()
     dialog('Voice notes',`<p>In Guided, talk as you normally would. Tandem drafts key excerpts under the question on screen. Select Pause for anything you’d like to keep off the page.</p>
-      <div class="voiceCheck"><div id="voiceStatus" role="status">Checking on-device English speech…</div>
+      <div class="voiceCheck"><div id="voiceStatus" role="status">${apple?'Checking Safari speech recognition…':'Checking on-device English speech…'}</div>
       <button id="installSpeech" class="secondary wide" hidden></button></div>
-      <p class="finePrint">Speech is processed on this device. Tandem keeps no audio file. Leaving clears your drafts. Only notes you approve go to ${Account.destination()}.</p>
+      <p class="finePrint">${apple?'Safari uses Apple’s speech recognition. Your audio may be sent to Apple to turn it into text.':'Speech is processed on this device.'} Tandem keeps no audio file. Leaving clears your drafts. Only notes you approve go to ${Account.destination()}.</p>
       <div id="consent" hidden>
-        <label class="agree"><input type="checkbox" id="bothAgree">We both agree to listening for this check-in.</label>
+        <label class="agree"><input type="checkbox" id="bothAgree">${apple?'We both agree to listening for this check-in, and to Apple processing our speech.':'We both agree to listening for this check-in.'}</label>
         <button class="primary wide" id="startListening" disabled>${guided?'Start listening':'Open Guided & start listening'}</button>
       </div>
-      <button class="wide" id="typeInstead">${enabled?'Open drafts':'Type notes instead'}</button>`)
+      <button class="wide" id="typeInstead">Type notes instead</button>`)
     modal.className='voiceDialog'
     const status=el('voiceStatus'), install=el('installSpeech'), consent=el('consent')
     const begin=el('startListening'), both=el('bothAgree')
-    el('typeInstead').onclick=()=>edit()
+    el('typeInstead').onclick=()=>{agreed=false;modal.close();showDock(true)}
     both.onchange=()=>{begin.disabled=!both.checked}
     begin.onclick=()=>{
       if(!both.checked||consent.hidden||!modal.open||!begin.isConnected)return
+      VoiceEngine.acceptApple(apple)
       start()
     }
     function show(statusKey){
@@ -120,6 +206,9 @@ const Notes=(()=>{
       install.hidden=consent.hidden=true
       if(statusKey==='available'){
         status.textContent=problem||'English speech is ready on this device.'
+        consent.hidden=false
+      }else if(statusKey==='apple'){
+        status.textContent=problem||'Safari can take voice notes. It will ask to use your microphone and speech recognition.'
         consent.hidden=false
       }else if(statusKey==='downloadable'||statusKey==='downloading'){
         status.textContent=statusKey==='downloadable'?'Set up the browser’s English speech pack once. This may require a download.':'Your browser is preparing the English speech pack.'
@@ -414,6 +503,7 @@ const Notes=(()=>{
     if(modal.open)return
     stopSummaries()
     refreshIdeas=null
+    syncDock()
     if(modal.classList.contains('noteEditor'))modal.replaceChildren()
   })
   window.addEventListener('beforeunload',event=>{
@@ -422,5 +512,5 @@ const Notes=(()=>{
       event.returnValue=true
     }
   })
-  return {mic,reset,edit,history,toggle,pause,onQuestion,menu:()=>enabled?edit():setup(),enabled:()=>enabled}
+  return {mic,reset,edit,toggleDock,minimize:()=>minimize(),setupDock,history,toggle,pause,onQuestion,menu:()=>enabled?edit():setup(),enabled:()=>enabled}
 })()

@@ -1,9 +1,13 @@
 /* Always-visible controls, including during Focus. */
 .identity,#noteBar,#noteBar button,.sound{display:flex;align-items:center}
 #noteBar{gap:inherit}
-#noteBar button{position:relative;justify-content:center;width:38px;border-radius:50%;color:#e5deef}
-#noteBar button:hover{color:white}
-#noteControl b{position:absolute;right:-2px;top:1px;font-weight:400;background:#49396c;color:#f5eaff;border-radius:30px;min-width:17px;font-size:.76rem}
+/* One quiet row of equal icons. Titles and labels name each one. */
+.top nav{gap:clamp(4px,calc((100vw - 1000px)*.03),14px)}
+.top nav button{position:relative;display:flex;align-items:center;justify-content:center;flex:none;width:40px;height:40px;min-height:40px;padding:0;border:0;border-radius:50%;color:#e5deef}
+.top nav button:is(:hover,[aria-expanded=true]){color:white;background:#efe8ff14}
+.top nav svg{width:20px;height:20px}
+.top nav #revisit.active{color:var(--lilac)}
+.top nav :is(#noteControl b,.count){position:absolute;right:1px;top:1px;font-weight:400;background:#49396c;color:#f5eaff;border-radius:30px;min-width:17px;height:17px;padding:0 4px;font-size:.74rem;line-height:17px;text-align:center}
 #noteBar:is([data-state="starting"],[data-state="listening"]) #voiceControl{background:#f795921f;box-shadow:inset 0 0 0 1px #ffb09f69}
 body.quiet .toolbar .top nav:has(#noteBar[data-state="listening"]),
 body.quiet .toolbar .top nav:has(#noteBar[data-state="starting"]){opacity:1}
@@ -42,11 +46,12 @@ dialog.noteEditor{width:min(94%,640px);max-height:89dvh;scroll-padding-top:85px;
 .calendarGrid .hasNotes span:after{content:"";position:absolute;right:-4px;top:-3px;width:9px;height:9px;border-radius:100%;background:#ffbc8e;box-shadow:0 0 0 3px #171528}
 /* Keep the switch on the viewport centreline. Secondary actions remain in Menu. */
 @media(max-width:850px){
-  .top:has(.enabled) #motion{display:none}
+  .top #motion{display:none}
 }
 @media(max-width:760px){
   .identity .brand svg{width:34px}
-  .focusMode #focusMode span{display:none}
+  .top nav{gap:0}
+  .top nav button{width:36px}
   .noteRow label{display:block;margin-right:42px}
   .rowPrompt{margin-right:0}
   .noteEditor{padding-inline:17px}
@@ -56,15 +61,13 @@ dialog.noteEditor{width:min(94%,640px);max-height:89dvh;scroll-padding-top:85px;
 }
 @media(max-width:550px){
   .formats button{width:44px}
-  body:not(.focusMode) .top:has(.enabled) #focusMode{display:none}
+  body:not(.focusMode) .top #focusMode{display:none}
 }
 @media(max-width:450px){
-  body:not(.focusMode) .top #focusMode,.top:has(.enabled) #historyBtn{display:none}
+  .top #historyBtn{display:none}
 }
 @media(max-width:375px){
-  .top #historyBtn{display:none}
-  body:not(.focusMode) #noteBar button{width:32px}
-  body:not(.focusMode) .top nav .menuBtn.circle{width:32px}
+  .top nav button{width:32px}
 }
 @media(prefers-reduced-motion:reduce){.sound i{animation:none}}
 
@@ -101,3 +104,30 @@ dialog.noteEditor{width:min(94%,640px);max-height:89dvh;scroll-padding-top:85px;
 #suggestedSteps button:before{content:"+ ";opacity:.7}
 #planFields textarea::placeholder,#profileForm input::placeholder{color:#b6afca}
 @media(max-width:600px){.names{min-height:36px}}
+
+/* Notes window. It floats above the page and never moves what is underneath. */
+#noteDock{--dockW:min(360px,34vw);--dockH:clamp(210px,31svh,300px);position:fixed;z-index:3;left:clamp(18px,2.4vw,40px);bottom:clamp(16px,3svh,30px);width:var(--dockW);height:var(--dockH);display:flex;flex-direction:column;padding:8px 10px 11px 18px;border:1px solid var(--rule);border-radius:22px;background:#171528;box-shadow:0 22px 60px #05041085;animation:welcome .28s ease-out}
+.dockHead{display:flex;align-items:center;gap:2px}
+.dockHead label{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:var(--accent);font-size:1.02rem}
+.dockHead button{display:grid;place-items:center;width:38px;min-height:38px;border-radius:50%;color:var(--soft)}
+.dockHead button:hover{color:white;background:#efe8ff14}
+#dockText{flex:1;min-height:0;width:100%;resize:none;border:0;outline:0;background:none;color:var(--text);font:inherit;font-size:1.06rem;line-height:1.55;padding:6px 10px 6px 0;scrollbar-width:thin}
+#dockText::placeholder{color:#a7a0ba}
+#noteDock:focus-within{border-color:color-mix(in srgb,var(--accent) 55%,transparent)}
+#noteDock p{font-size:.84rem;color:var(--faint);padding-top:6px}
+.still #noteDock{animation:none}
+.noting #announcer{left:50%;top:calc(var(--bar) + 4px);bottom:auto}
+/* Minimized, it becomes a small tab in the same corner. */
+#noteDock.mini{width:min(230px,60vw);right:auto;height:auto;padding-block:4px;border-radius:30px;cursor:pointer}
+#noteDock.mini :is(#dockText,p,[aria-haspopup]){display:none}
+#noteDock.mini label{cursor:pointer}
+#dockMini svg{transition:transform .25s}
+.mini #dockMini svg{transform:rotate(180deg)}
+@media(max-width:900px),(max-height:560px){
+  #noteDock{--dockH:clamp(150px,27svh,230px);left:4%;right:4%;width:auto;bottom:max(calc(92px + env(safe-area-inset-bottom)),calc(var(--keyboard,0px) + 8px))}
+  #noteDock p{display:none}
+  main:not(.guided)~#noteDock{bottom:max(calc(14px + env(safe-area-inset-bottom)),calc(var(--keyboard,0px) + 8px))}
+  .noting .guided .questions{padding-bottom:calc(clamp(150px,27svh,230px) + 24px)}
+  .noting main:not(.guided) .end{padding-bottom:calc(clamp(150px,27svh,230px) + 110px)}
+}
+@media(max-height:560px){#noteDock{left:auto;right:3%;width:min(46%,420px);bottom:max(84px,calc(var(--keyboard,0px) + 6px))}}
