@@ -1,0 +1,103 @@
+/* Always-visible controls, including during Focus. */
+.identity,#noteBar,#noteBar button,.sound{display:flex;align-items:center}
+#noteBar{gap:inherit}
+#noteBar button{position:relative;justify-content:center;width:38px;border-radius:50%;color:#e5deef}
+#noteBar button:hover{color:white}
+#noteControl b{position:absolute;right:-2px;top:1px;font-weight:400;background:#49396c;color:#f5eaff;border-radius:30px;min-width:17px;font-size:.76rem}
+#noteBar:is([data-state="starting"],[data-state="listening"]) #voiceControl{background:#f795921f;box-shadow:inset 0 0 0 1px #ffb09f69}
+body.quiet .toolbar .top nav:has(#noteBar[data-state="listening"]),
+body.quiet .toolbar .top nav:has(#noteBar[data-state="starting"]){opacity:1}
+#noteBar.paused #voiceControl:after{content:"";position:absolute;height:23px;width:2px;background:currentColor;transform:rotate(-42deg);box-shadow:0 0 0 2px #110e20}
+.sound{height:18px;gap:2.4px}
+.sound i{height:5px;width:2.1px;background:#ffbba7;border-radius:4px;animation:voiceWave 1s ease-in-out infinite alternate}
+.sound i:nth-child(2){height:13px;animation-delay:-.73s}
+.sound i:nth-child(3){height:17px;animation-delay:-.3s}
+.sound i:nth-child(4){height:11px;animation-delay:-.51s}
+.sound i:nth-child(5){animation-delay:-.92s}
+@keyframes voiceWave{0%{transform:scaleY(.52)}100%{transform:scaleY(1.13)}}
+.voiceCheck{margin:16px 0;padding:17px 0;color:var(--accent);border-block:1px solid var(--rule)}
+.agree{display:flex;gap:12px;align-items:center;cursor:pointer;min-height:50px;line-height:1.36;margin-bottom:9px}
+.agree input{width:20px;height:20px;flex-shrink:0;margin:0;accent-color:var(--lilac)}
+.voiceDialog button:disabled,.noteEditor button:disabled{opacity:.48}
+dialog .finePrint{font-size:.94rem;color:var(--soft);line-height:1.55}
+dialog.noteEditor{width:min(94%,640px);max-height:89dvh;scroll-padding-top:85px;scroll-padding-bottom:130px}
+.noteEditor .dialoghead{padding-bottom:20px}
+.noteEditor .dialoghead:after{content:"";position:absolute;inset:100% 0 auto;height:8px;background:linear-gradient(#171528,transparent)}
+#enableVoice{margin:0 0 16px}
+#enableVoice svg{margin:-2px 6px 0 0}
+#summaryStatus:not(:empty){color:var(--accent);margin:4px 0 18px}
+.noteRow{position:relative;padding:18px 0 20px;border-top:1px solid var(--rule)}
+.noteRow label{display:inline-block;font-size:1.08rem;color:var(--accent);margin-right:12px}
+.noteRow .origin{font-size:.85rem;color:var(--faint)}
+.rowPrompt{font-size:.95rem;color:var(--soft);margin:4px 44px 11px 0}
+.noteRow textarea{display:block;width:100%;font:inherit;font-size:1.025rem;line-height:1.52;background:#0c091942;color:var(--text);border-radius:15px;padding:12px 15px;border:1px solid var(--rule);resize:vertical;min-height:68px;scrollbar-width:thin}
+.noteRow textarea::placeholder{color:#a7a0ba}
+.noteRow textarea:focus{outline:2px solid var(--lilac);outline-offset:1px}
+.emptyNote{position:absolute;right:0;top:10px;font-size:.88rem;color:var(--soft)}
+.emptyNote:hover,.danger{color:#ffbfb0}
+.noteActions{padding-top:10px;border-top:1px solid var(--rule)}
+.noteActions .wide:not(.primary){margin-top:5px}
+#saveMessage:not([hidden]){color:#ffd6c0;margin-top:8px}
+.calendarGrid .hasNotes span{position:relative}
+.calendarGrid .hasNotes span:after{content:"";position:absolute;right:-4px;top:-3px;width:9px;height:9px;border-radius:100%;background:#ffbc8e;box-shadow:0 0 0 3px #171528}
+/* Keep the switch on the viewport centreline. Secondary actions remain in Menu. */
+@media(max-width:850px){
+  .top:has(.enabled) #motion{display:none}
+}
+@media(max-width:760px){
+  .identity .brand svg{width:34px}
+  .focusMode #focusMode span{display:none}
+  .noteRow label{display:block;margin-right:42px}
+  .rowPrompt{margin-right:0}
+  .noteEditor{padding-inline:17px}
+}
+@media(max-width:650px){
+  .top #revisit.active{display:none}
+}
+@media(max-width:550px){
+  .formats button{width:44px}
+  body:not(.focusMode) .top:has(.enabled) #focusMode{display:none}
+}
+@media(max-width:450px){
+  body:not(.focusMode) .top #focusMode,.top:has(.enabled) #historyBtn{display:none}
+}
+@media(max-width:375px){
+  .top #historyBtn{display:none}
+  body:not(.focusMode) #noteBar button{width:32px}
+  body:not(.focusMode) .top nav .menuBtn.circle{width:32px}
+}
+@media(prefers-reduced-motion:reduce){.sound i{animation:none}}
+
+.still .sound i{animation-play-state:paused}
+#noteControl b{transition:background .3s,color .3s}
+#noteBar.heard #noteControl b{background:#ffccb3;color:#23172f}
+.moreNotes{border-top:1px solid var(--rule);padding-block:5px}
+.moreNotes summary{color:var(--accent);gap:9px;font-size:.97rem}
+.formatShortcut{display:none!important}
+@media(max-width:760px){
+  .formatShortcut{display:flex!important}
+  .options button.formatShortcut{justify-content:flex-start}
+}
+.names{margin-inline:auto;gap:9px;max-width:100%;padding:0 8px;line-height:1.3}
+.names span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.names svg{opacity:.55}
+.names:hover svg{opacity:1}
+#runClock{font-variant-numeric:tabular-nums;min-width:96px}
+#clockGlyph{display:flex;color:var(--accent)}
+#runClock:hover,.names:hover,.viewRecap{color:var(--accent)}
+#profileForm label,#planFields label{display:block;color:var(--accent);margin:15px 0;overflow-wrap:anywhere}
+#profileForm input,#planFields textarea{display:block;margin-top:6px;border:1px solid var(--line);border-radius:14px;font:inherit;line-height:1.45;color:var(--text);padding:12px 14px;background:#08071752;width:100%;resize:vertical;field-sizing:content;max-height:210px}
+#profileForm input:focus,#planFields textarea:focus{outline:2px solid var(--accent);outline-offset:1px}
+#profileError{color:#ffcaaa}
+#monthPlan{padding:23px 0 8px;border-top:1px solid var(--rule)}
+.planTop{display:flex;align-items:center;justify-content:space-between;margin-bottom:10px;gap:10px}
+.planTop h3{font-size:1.46rem}
+.planTop span,#suggestedSteps p{font-size:.9rem;color:var(--soft)}
+#suggestedSteps:not(:empty){border-left:2px solid var(--accent);padding-left:14px;margin:18px 0 22px;overflow-wrap:anywhere}
+#suggestedSteps p{margin-bottom:6px}
+#suggestedSteps>div>div{display:flex;gap:8px;margin:8px 0 14px;flex-wrap:wrap}
+#suggestedSteps button{border:1px solid var(--line);padding:5px 13px;border-radius:25px;font-size:.92rem;min-height:38px;color:var(--accent);max-width:100%;overflow-wrap:anywhere}
+#suggestedSteps button:hover{background:#ffffff12}
+#suggestedSteps button:before{content:"+ ";opacity:.7}
+#planFields textarea::placeholder,#profileForm input::placeholder{color:#b6afca}
+@media(max-width:600px){.names{min-height:36px}}

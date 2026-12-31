@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0c0b19">
+<link rel="icon" href="/favicon.svg">
+<meta name="description" content="Make time for the two of you. A guided monthly conversation about love, life and what comes next.">
+<title>Tandem · A monthly check-in for two</title>
+<link rel="preload" as="font" type="font/ttf" href="fonts/DMSans_400Regular.ttf" crossorigin>
+<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="session.css">
+<link rel="stylesheet" href="notes.css">
+<link rel="stylesheet" href="account.css">
+</head>
+<body>
+<div id="sky" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
+<header class="toolbar">
+  <div class="top">
+    <div class="identity"><button class="brand" title="Back to top" onclick="goHome()">
+      <svg aria-hidden="true" viewBox="0 0 46 30" fill="none" stroke="currentColor" stroke-width="1.55"><circle cx="15" cy="15" r="13.3"/><circle cx="31" cy="15" r="13.3"/></svg>
+      Tandem
+    </button>
+    </div>
+    <div class="formats" role="group" aria-label="Review format">
+      <i aria-hidden="true"></i>
+      <button aria-pressed="true" id="guided" onclick="setFormat(true)" aria-label="Guided" title="Guided · One question at a time">
+      <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M10 8.3L16 12l-6 3.7z" fill="currentColor" stroke-linejoin="round"/></svg><span class="formatLabel">Guided</span></button>
+      <button aria-pressed="false" id="list" onclick="setFormat(false)" aria-label="List" title="List · All questions"><span id="listIcon"></span><span class="formatLabel">List</span></button>
+    </div>
+    <nav aria-label="Check-in controls">
+      <div id="noteBar">
+        <button id="voiceControl" onclick="Notes.toggle()" aria-label="Voice notes" title="Voice notes"></button>
+        <button id="noteControl" onclick="Notes.edit()" aria-haspopup="dialog" hidden></button>
+      </div>
+      <button id="historyBtn" aria-haspopup="dialog" onclick="openHistory()" aria-label="Check-in history" title="Check-in history">
+        <span id="calIcon"></span><span class="historyText">History</span></button>
+      <button id="revisit" aria-haspopup="dialog" onclick="reviewMarks()" title="Revisit topics"><span id="book"></span><span class="revisitText">Revisit</span><span class="count" hidden>0</span></button>
+      <button id="focusMode" aria-pressed="false" aria-keyshortcuts="F" onclick="toggleFocus()"></button>
+      <button class="circle" id="full" aria-keyshortcuts="Shift+F" onclick="toggleFull()" hidden></button>
+      <button class="circle" id="motion" onclick="switchMotion()"></button>
+      <button class="circle menuBtn" onclick="openMenu()" aria-haspopup="dialog" aria-label="Menu" title="Menu">
+        <svg aria-hidden="true" viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><path d="M4 9h16M4 15h16"/></svg>
+      </button>
+    </nav>
+  </div>
+</header>
+<main id="app"></main>
+<dialog id="modal" aria-labelledby="title"></dialog>
+<div id="announcer" role="status"></div>
+<script src="client.js"></script>
+<script src="account.js"></script>
+<script src="art.js"></script>
+<script src="references.js"></script>
+<script src="conversation.js"></script>
+<script src="dates.js"></script>
+<script src="calendar.js"></script>
+<script src="session.js"></script>
+<script src="listening.js"></script>
+<script src="together.js"></script>
+<script src="notes.js"></script>
+<script src="app.js"></script>
+</body></html>
