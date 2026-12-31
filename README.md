@@ -64,13 +64,24 @@ These values become visible in the browser bundle. **Never use a secret key, ser
 
 After the checks above, go to the Vercel project’s **Settings → Domains → Add Existing**. Add `talkwithtandem.com`. Optionally add `www.talkwithtandem.com` and redirect it to the root domain. Use the records shown by Vercel if prompted. Preserve existing email records. Verify HTTPS and sign in again on the final domain. See [Vercel domain setup](https://vercel.com/docs/domains/working-with-domains/add-a-domain).
 
+## AI summary beta (optional)
+
+`api/summarize.mjs` is a Vercel function that turns recognised speech into draft notes on the review screen. Only signed-in, verified accounts on a private list see or can use it. Everyone else gets key excerpts. Add these in Vercel **Environment Variables** for Production, then redeploy. Never put them in GitHub.
+
+| Vercel variable | Value |
+| --- | --- |
+| `ANTHROPIC_API_KEY` | A Claude API key. Mark it Sensitive. Set a spending limit in the Claude Console. |
+| `BETA_EMAILS` | Sign-in emails allowed to use the beta, separated by commas |
+
+Remove an email to revoke access, or delete either variable to switch the beta off, then redeploy. There is no per-account usage limit. Add one before opening this to everyone.
+
 ## How check-ins work
 
 - Choose Quick, Monthly or Deep. Guided uses one question at a time. List shows all questions. The optional timer starts only with play. Keyboard shortcuts include left and right arrows, F for focus and B for a break.
-- With both partners’ consent, the microphone uses on-device English speech recognition where supported. Safari has no on-device guarantee, so it uses Apple’s speech recognition after both partners accept that audio may be sent to Apple. It may require an English language pack. Typed notes work without a microphone. Short excerpts are selected locally. Optional browser AI can summarize longer passages when supported. No external AI credentials are needed.
+- With both partners’ consent, the microphone uses on-device English speech recognition where supported. Safari has no on-device guarantee, so it uses Apple’s speech recognition after both partners accept that audio may be sent to Apple. It may require an English language pack. Typed notes work without a microphone. Short excerpts are selected locally. Optional browser AI can summarize longer passages when supported. No external AI credentials are needed for these.
 - The month-ahead section extracts possible actions from draft wording. Assign a suggestion to Together or a partner and edit it. Tandem never identifies a speaker from their voice. At the next monthly check-in, the previous month’s plan can be opened under Needs & support if you saved a check-in last month.
 - Only approved text, completion markers, names and the account and sharing information needed for these features are retained in the database. You can record a month without notes. Timers and temporary speech results are not saved. Each history has one entry per calendar month. Additional notes for the same month append to the existing entry.
-- Voice support depends on browser, device, language pack and microphone permission. Use a current desktop browser with on-device Web Speech support over HTTPS or localhost. If the browser cannot process speech locally, the app offers typing. Safari is the only exception to on-device processing. No other browser falls back to cloud transcription.
+- Voice support depends on browser, device, language pack and microphone permission. Use a current desktop browser with on-device Web Speech support over HTTPS or localhost. If the browser cannot process speech locally, the app offers typing. Safari is the only browser that may transcribe in the cloud. The optional AI summary beta sends recognised text, never audio, to Anthropic.
 
 ## Local development
 
