@@ -64,16 +64,20 @@ These values become visible in the browser bundle. **Never use a secret key, ser
 
 After the checks above, go to the Vercel project’s **Settings → Domains → Add Existing**. Add `talkwithtandem.com`. Optionally add `www.talkwithtandem.com` and redirect it to the root domain. Use the records shown by Vercel if prompted. Preserve existing email records. Verify HTTPS and sign in again on the final domain. See [Vercel domain setup](https://vercel.com/docs/domains/working-with-domains/add-a-domain).
 
-## AI summary beta (optional)
+## Voice notes and AI summary beta
 
-`api/summarize.mjs` is a Vercel function that turns recognised speech into draft notes on the review screen. Only signed-in, verified accounts on a private list see or can use it. Everyone else gets key excerpts. Add these in Vercel **Environment Variables** for Production, then redeploy. Never put them in GitHub.
+The microphone and AI summaries are for approved accounts. Everyone else can request access from the microphone button or type notes.
+
+1. In Supabase **SQL Editor**, run [supabase/beta.sql](supabase/beta.sql) once, after `setup.sql`.
+2. To review requests, open **Table Editor**, switch the schema to `tandem_private` and open `beta_requests`. Set `approved` to true to let someone in, or false to remove them. It applies the next time they load Tandem. They must sign in with the approved email. Tandem does not notify them.
+3. In Vercel **Environment Variables** (Production), add the values below and redeploy. Never put them in GitHub.
 
 | Vercel variable | Value |
 | --- | --- |
 | `ANTHROPIC_API_KEY` | A Claude API key. Mark it Sensitive. Set a spending limit in the Claude Console. |
-| `BETA_EMAILS` | Sign-in emails allowed to use the beta, separated by commas |
+| `BETA_EMAILS` | Optional. Your own sign-in emails, separated by commas, which always have access |
 
-Remove an email to revoke access, or delete either variable to switch the beta off, then redeploy. There is no per-account usage limit. Add one before opening this to everyone.
+`api/summarize.mjs` checks access on the server for every summary. There is no per-account usage limit. Add one before opening this to everyone.
 
 ## How check-ins work
 

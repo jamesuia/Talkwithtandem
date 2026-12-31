@@ -182,7 +182,37 @@ const Notes=(()=>{
     if(agreed&&guided&&!problem)return start()
     setup()
   }
+  // Everyone else can ask to join the beta, or type instead.
+  async function invitation(){
+    await Account.betaChecked
+    if(Account.beta())return setup()
+    dialog('AI notes are in beta',`<p>AI transcription and summary are only available to beta users for now. Leave your email to ask for access.</p>
+      <form id="betaForm"><label>Your email<input id="betaEmail" type="email" autocomplete="email" required maxlength="254" placeholder="you@example.com"></label>
+      <button class="wide primary">Request access</button></form>
+      <p id="betaStatus" role="status" hidden></p>
+      <p class="finePrint">We’ll only use it to manage beta access. If you’re approved, sign in to Tandem with this email. Already approved? Make sure you’re signed in.</p>
+      <button class="wide" id="typeInstead">Type notes instead</button>`)
+    modal.className='accountDialog'
+    el('typeInstead').onclick=()=>{modal.close();showDock(true)}
+    const form=el('betaForm'), field=el('betaEmail'), status=el('betaStatus'), send=form.querySelector('button')
+    field.value=Account.email()
+    form.onsubmit=async event=>{
+      event.preventDefault()
+      send.disabled=true
+      status.hidden=false
+      status.textContent='Sending…'
+      try{
+        await Account.requestBeta(field.value.trim())
+        form.hidden=true
+        status.textContent='Thank you. Your request is in, and we’ll review it.'
+      }catch{
+        send.disabled=false
+        status.textContent='We couldn’t send your request. Check your email address and try again.'
+      }
+    }
+  }
   function setup(){
+    if(!Account.beta())return invitation()
     const apple=VoiceEngine.usesApple()
     dialog('Voice notes',`<p>In Guided, talk as you normally would. Tandem drafts key excerpts under the question on screen. Select Pause for anything you’d like to keep off the page.</p>
       <div class="voiceCheck"><div id="voiceStatus" role="status">${apple?'Checking Safari speech recognition…':'Checking on-device English speech…'}</div>
@@ -396,7 +426,7 @@ const Notes=(()=>{
       }
     }
     el('discardDraft').onclick=()=>askDiscard(finishing)
-    if(finishing&&Account.beta?.()&&ids.some(id=>entry(id).heard.length))offerAI(ids)
+    if(finishing&&Account.summaries?.()&&ids.some(id=>entry(id).heard.length))offerAI(ids)
     else offerSummaries(ids)
   }
 

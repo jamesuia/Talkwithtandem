@@ -29,8 +29,8 @@ const Account=(()=>{
     }catch{failed=true}
   }
   const ready=boot().finally(()=>{loading=false})
-  // AI summaries are a private beta. The server decides who has access.
-  let beta=false
+  // Voice notes and AI summaries are a private beta. The server decides who has access.
+  let beta=false, summaries=false
   async function summarize(topics,signal){
     const {data}=await db.auth.getSession()
     const token=data.session?.access_token
@@ -41,9 +41,17 @@ const Account=(()=>{
     if(!r.ok)throw Error()
     return r.json()
   }
-  ready.then(async()=>{
-    if(user&&!failed)beta=(await summarize()).beta===true
+  const betaChecked=ready.then(async()=>{
+    if(!user||failed)return
+    const access=await summarize(null,AbortSignal.timeout(20000))
+    beta=access.beta===true
+    summaries=access.summaries===true
   }).catch(()=>{})
+  async function requestBeta(email){
+    if(!db)throw Error()
+    const {error}=await db.rpc('tandem_request_beta',{address:email}).abortSignal(AbortSignal.timeout(15000))
+    if(error)throw Error()
+  }
   window.addEventListener('pagehide',()=>{temporary.clear();temporaryProfile=null})
   window.addEventListener('pageshow',e=>{if(e.persisted&&db)location.reload()})
   function local(action,p){
@@ -118,8 +126,8 @@ const Account=(()=>{
   }
   function privacy(){
     screen('Your conversation',`<p><b>Guest mode</b><br>Names and check-ins stay in page memory until you leave or reload. Your browser may remember display preferences.</p>
-    <p><b>Voice notes</b><br>Both partners must agree. In browsers with on-device speech, such as desktop Chrome, your speech is processed locally. In Safari, audio may be sent to Apple to turn it into text. Optional summaries are always made on your device. We keep no audio file. Pause before discussing anything you want left out.</p>
-    ${beta?'<p><b>AI summaries (beta)</b><br>Only if you both choose it at the end, the text of what Tandem heard is sent through our server to Anthropic, which makes the Claude AI. Tandem doesn’t store it. Anthropic normally deletes it within 30 days, with exceptions for policy or legal reasons, and doesn’t train on it by default.</p>':''}
+    <p><b>Voice notes (private beta)</b><br>Available to approved accounts. If you ask to join, we keep your email to manage access. Both partners must agree before listening starts. In browsers with on-device speech, such as desktop Chrome, your speech is processed locally. In Safari, audio may be sent to Apple to turn it into text. Optional summaries are always made on your device. We keep no audio file. Pause before discussing anything you want left out.</p>
+    ${summaries?'<p><b>AI summaries (beta)</b><br>Only if you both choose it at the end, the text of what Tandem heard is sent through our server to Anthropic, which makes the Claude AI. Tandem doesn’t store it. Anthropic normally deletes it within 30 days, with exceptions for policy or legal reasons, and doesn’t train on it by default.</p>':''}
     <p><b>Saving</b><br>Account details, invitations, saved names and approved entries use Supabase. Personal history is limited to your account in the app. Shared history is visible and editable by both partners. Database administrators can access stored text. It is not end-to-end encrypted.</p>
     <p><b>Your controls</b><br>Clear individual notes in History. Use Account to export or erase the active history. Ending sharing deletes shared entries for both people. Downloaded copies remain with whoever saved them. Erasing a history does not remove the sign-in account.</p>
     <button class="wide primary" onclick="modal.close()">Done</button>`)
@@ -273,5 +281,5 @@ const Account=(()=>{
       if(!hasNames&&!modal.open)Couple.open()
     }
   }
-  return {beta:()=>beta,summarize,privacy,ready,guest,shared,label,destination,request,paint,open,welcome,join,invite,configured:!!db}
+  return {beta:()=>beta,summaries:()=>summaries,betaChecked,requestBeta,email:()=>user?.email||'',summarize,privacy,ready,guest,shared,label,destination,request,paint,open,welcome,join,invite,configured:!!db}
 })()

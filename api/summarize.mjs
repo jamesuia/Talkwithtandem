@@ -1,5 +1,5 @@
 // Private beta. Turns the text of a check-in into draft notes for the couple to edit.
-// Only verified accounts listed in BETA_EMAILS can use it. Nothing is stored or logged here.
+// Only verified accounts approved in Supabase, or listed in BETA_EMAILS, can use it. Nothing is stored or logged here.
 export const config={maxDuration:90}
 
 const TOPICS={
@@ -40,21 +40,27 @@ async function betaUser(request){
   const token=(request.headers.get('authorization')||'').replace(/^Bearer\s+/i,'')
   const allowed=(process.env.BETA_EMAILS||'').toLowerCase().split(/[\s,;]+/).filter(Boolean)
   const url=(process.env.SUPABASE_URL||'').trim().replace(/\/$/,''), key=(process.env.SUPABASE_PUBLISHABLE_KEY||'').trim()
-  if(!token||!allowed.length||!url||!key||!process.env.ANTHROPIC_API_KEY)return false
+  if(!token||!url||!key)return false
   try{
-    const r=await fetch(url+'/auth/v1/user',{headers:{apikey:key,Authorization:'Bearer '+token},signal:AbortSignal.timeout(8000)})
+    const headers={apikey:key,Authorization:'Bearer '+token}
+    const r=await fetch(url+'/auth/v1/user',{headers,signal:AbortSignal.timeout(8000)})
     if(!r.ok)return false
     const user=await r.json()
-    return !!user.email_confirmed_at&&allowed.includes(String(user.email).toLowerCase())
+    if(!user.email_confirmed_at)return false
+    if(allowed.includes(String(user.email).toLowerCase()))return true
+    const approved=await fetch(url+'/rest/v1/rpc/tandem_beta',{method:'POST',headers:{...headers,'content-type':'application/json'},body:'{}',signal:AbortSignal.timeout(8000)})
+    return approved.ok&&await approved.json()===true
   }catch{return false}
 }
 
 export async function GET(request){
-  return reply({beta:await betaUser(request)})
+  const beta=await betaUser(request)
+  return reply({beta,summaries:beta&&!!process.env.ANTHROPIC_API_KEY})
 }
 
 export async function POST(request){
   if(!await betaUser(request))return reply({error:'unavailable'},403)
+  if(!process.env.ANTHROPIC_API_KEY)return reply({error:'not configured'},503)
   let topics
   try{
     const raw=await request.text()
