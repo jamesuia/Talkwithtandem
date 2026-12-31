@@ -132,10 +132,10 @@ const Account=(()=>{
       controls.forEach(c=>c.disabled=true)
       if(slot){slot.hidden=false;slot.textContent='One moment…'}
       try{await job()}
-      catch{
+      catch(error){
         if(slot&&slot.isConnected){
           slot.hidden=false
-          slot.textContent=fallback||'Unable to update. Check your sign-in and connection, then try again.'
+          slot.textContent=error?.friendly||fallback||'Unable to update. Check your sign-in and connection, then try again.'
         }
       }finally{
         working=false
@@ -179,24 +179,37 @@ const Account=(()=>{
       ${temporary.size?'<button class="wide" id="getExport">Download guest history first</button>':''}
       <button class="wide" onclick="modal.close()">Continue as guest</button>`)
     bindExport()
+    const explain=(message)=>Object.assign(Error(),{friendly:message})
+    async function sendCode(email){
+      const {error}=await db.auth.signInWithOtp({email,options:{shouldCreateUser:true}})
+      if(error)throw error.status===429?explain('Please wait a minute before asking for another code.'):error
+    }
     el('sendCode').onsubmit=run(async()=>{
       const email=el('email').value.trim()
-      const {error}=await db.auth.signInWithOtp({email,options:{shouldCreateUser:true}})
-      if(error)throw error
+      await sendCode(email)
       if(!modal.open)return
-      screen('Check your email',`<p>Enter the code sent to <b id="codeAddress"></b>. Check your spam folder if it hasn’t arrived.</p>
-        <form id="confirmCode"><label>Email code<input id="emailToken" inputmode="numeric" autocomplete="one-time-code" maxlength="12" pattern="[0-9]{6,12}" required></label>
-        <button class="wide primary">Continue</button></form><button class="wide" id="another">Request another code</button>`)
+      screen('Check your email',`<p>Enter the code sent to <b id="codeAddress"></b>. Only the newest code for this address works. Check your spam folder if it hasn’t arrived.</p>
+        <form id="confirmCode"><label>Email code<input id="emailToken" inputmode="numeric" autocomplete="one-time-code" maxlength="20" required></label>
+        <button class="wide primary">Continue</button></form><button class="wide" id="another">Send a new code</button><button class="wide" id="otherEmail">Use a different email</button>`)
       el('codeAddress').textContent=email
-      el('another').onclick=signIn
+      el('otherEmail').onclick=signIn
+      el('another').onclick=run(async()=>{
+        await sendCode(email)
+        el('emailToken').value=''
+        el('accountError').textContent='A new code is on its way to '+email+'. Earlier codes no longer work.'
+      },'The email could not be sent. Try again in a minute.')
       el('emailToken').focus()
       el('confirmCode').onsubmit=run(async()=>{
-        const token=el('emailToken').value.trim()
+        const token=el('emailToken').value.replace(/\D/g,'')
+        if(token.length<6)throw explain('Enter all the digits from the email.')
         const {error,data}=await db.auth.verifyOtp({email,token,type:'email'})
-        if(error||!data.session)throw Error()
-        sessionStorage.setItem('tandem.welcome','yes')
-        resetPage(null)
-      },'That code did not work. Try the latest email or request a new code.')
+        if(error?.status===429)throw explain('Too many tries. Wait a few minutes, then send a new code.')
+        if(error&&(!error.status||error.status>=500))throw explain('We couldn’t reach the sign-in service. Check your connection and try the same code again.')
+        if(error||!data.session)throw explain('That code is no longer valid, or it was sent to another address. Send a new code and use the newest email to '+email+'. (Reason: '+(error?.code||error?.status||'no session')+')')
+        try{sessionStorage.setItem('tandem.welcome','yes')
+          resetPage(null)
+        }catch(problem){throw explain('Your code worked, but this page couldn’t open your account. Reload and sign in again. (Reason: '+(problem?.message||problem?.name)+')')}
+      },'That code is no longer valid, or it was sent to another address. Send a new code and use the newest email to '+email+'.')
     },'The email could not be sent. Check your address and try again in a minute.')
   }
   function bindExport(){

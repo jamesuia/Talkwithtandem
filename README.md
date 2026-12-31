@@ -132,6 +132,7 @@ This is a working implementation for a private beta. Review the access rules wit
 | Guest only             | Set both Vercel variables for the correct environment and redeploy.                                                                  |
 | Link instead of a code | Set `{{ .Token }}` in both email templates. See [Supabase email OTP](https://supabase.com/docs/guides/auth/auth-email-passwordless). |
 | No email               | Verify custom SMTP, recipient eligibility, spam folder and Auth rate limits.                                                         |
+| Sign-in fails in a private window | `api/relay.mjs` passes requests through your own site when a browser blocks Supabase. Check it deployed and both Supabase variables are set for Production. |
 | Account help           | Confirm the SQL completed, email is verified, public RPC is available and both variables refer to the same Supabase project.         |
 | No shared history      | Both partners must switch to the same shared history. Personal entries stay separate.                                                |
 | Safari can’t listen | Turn on Siri or Dictation in device settings and allow the microphone and speech recognition for the site. |
